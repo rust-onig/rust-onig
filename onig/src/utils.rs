@@ -32,6 +32,9 @@ pub fn define_user_property(name: &str, ranges: &[CodePointRange]) -> i32 {
         raw_ranges.push(end);
     }
     let name = CString::new(name).unwrap();
+    // orig_unicode_define_user_property is not thread safe,
+    // and Regex::new reads the table while compiling.
+    let _guard = crate::REGEX_NEW_MUTEX.lock().unwrap();
     let r = unsafe {
         onig_sys::onig_unicode_define_user_property(name.as_ptr(), raw_ranges.as_mut_ptr())
     };
